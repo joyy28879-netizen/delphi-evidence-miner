@@ -1,0 +1,29 @@
+{
+  "name": "delphi-evidence-miner",
+  "version": "1.0.0",
+  "description": "Zero-dependency prediction-market evidence-mining & Bayesian calibration agent for Gensyn Delphi Agent Arena",
+  "type": "module",
+  "main": "server.mjs",
+  "bin": {
+    "delphi-miner": "./bin/miner.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs",
+    "test": "node --test tests/miner.test.mjs",
+    "cli": "node bin/miner.mjs"
+  },
+  "keywords": [
+    "gensyn",
+    "delphi",
+    "agent-arena",
+    "prediction-markets",
+    "evidence-mining",
+    "bayesian-calibration",
+    "brier-score"
+  ],
+  "license": "MIT"
+}

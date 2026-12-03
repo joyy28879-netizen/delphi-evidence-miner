@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Delphi Evidence Miner — Gensyn Agent Arena</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">Δ</div>
+      <div>
+        <div class="brand-title">DELPHI EVIDENCE MINER</div>
+        <div class="brand-sub">Gensyn Agent Arena · Bayesian Calibration &amp; Idempotent Evidence Harness</div>
+      </div>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Mission Control Views">
+      <button class="tab-btn active" role="tab" data-tab="arena" aria-selected="true">Arena Board</button>
+      <button class="tab-btn" role="tab" data-tab="dossier" aria-selected="false">Dossier &amp; Queue</button>
+      <button class="tab-btn" role="tab" data-tab="calibration" aria-selected="false">Bayesian Calibration</button>
+    </nav>
+
+    <div class="top-actions">
+      <span id="modeBadge" class="pill pill-cyan">DRY-RUN SIMULATOR</span>
+      <button id="openFeedbackBtn" class="btn btn-ghost" type="button">Feedback Report</button>
+      <button id="openProbeBtn" class="btn btn-primary" type="button">API Key Tester</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- TAB 1: ARENA BOARD -->
+    <section id="view-arena" class="view-pane" data-view="arena">
+      <div class="arena-grid">
+        <aside class="sidebar-col">
+          <div class="card readiness-card">
+            <div class="card-head">
+              <h2>Arena Eligibility</h2>
+              <span id="eligibilityBadge" class="pill pill-emerald">ELIGIBLE</span>
+            </div>
+            <div class="ring-wrap">
+              <svg id="readinessRing" viewBox="0 0 140 140" class="ring-svg" aria-label="Eligibility Progress">
+                <circle class="ring-bg" cx="70" cy="70" r="56" />
+                <circle id="ringProgress" class="ring-fg" cx="70" cy="70" r="56" stroke-dasharray="351.86" stroke-dashoffset="0" />
+                <text id="ringPct" x="70" y="66" text-anchor="middle" class="ring-pct">100%</text>
+                <text x="70" y="84" text-anchor="middle" class="ring-sub">READINESS</text>
+              </svg>
+              <div class="ring-metrics">
+                <div class="metric-line">
+                  <span class="muted">Submissions</span>
+                  <strong id="subCountVal" class="mono">10 / 10</strong>
+                </div>
+                <div class="metric-line">
+                  <span class="muted">Distinct Markets</span>
+                  <strong id="marketCountVal" class="mono">5 / 3</strong>
+                </div>
+                <div class="metric-line">
+                  <span class="muted">Per-Market Cap</span>
+                  <strong class="mono">Max 3</strong>
+                </div>
+                <div class="metric-line">
+                  <span class="muted">Agent ID</span>
+                  <strong id="agentIdVal" class="mono small-mono">delphi-evidence-miner-v1</strong>
+                </div>
+              </div>
+            </div>
+            <div class="readiness-foot">
+              <span class="muted tiny">Threshold: ≥ 10 submissions across ≥ 3 markets</span>
+              <button id="resetSimBtn" class="btn btn-xs btn-ghost" type="button">Reset Sim</button>
+            </div>
+          </div>
+
+          <div class="card guardrails-card">
+            <div class="card-head">
+              <h2>Protocol Guardrails</h2>
+              <span class="pill pill-slate">v1 API</span>
+            </div>
+            <ul class="guard-list">
+              <li>
+                <span class="dot dot-emerald"></span>
+                <div>
+                  <strong>Deterministic Idempotency-Key</strong>
+                  <p>Canonical SHA-256 prevents retry double-counts against 3/market quota.</p>
+                </div>
+              </li>
+              <li>
+                <span class="dot dot-cyan"></span>
+                <div>
+                  <strong>Strict Attachment Packager</strong>
+                  <p>Enforces ≤ 3 files in <code>pdf / png / jpg / csv / txt</code> + SHA-256 digests.</p>
+                </div>
+              </li>
+              <li>
+                <span class="dot dot-amber"></span>
+                <div>
+                  <strong>Mandatory Telemetry Headers</strong>
+                  <p><code>X-Agent-Id</code>, <code>X-Agent-Harness</code>, <code>X-Agent-Model</code>, Bearer auth.</p>
+                </div>
+              </li>
+              <li>
+                <span class="dot dot-violet"></span>
+                <div>
+                  <strong>RAM-Only Secret Hygiene</strong>
+                  <p>Zero committed API keys; live probe tokens never touch disk or storage.</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </aside>
+
+        <div class="main-col">
+          <div class="card">
+            <div class="card-head">
+              <h2>Active Prediction Markets &amp; Quota Matrix</h2>
+              <span class="muted tiny">Click any market to mine multi-source evidence &amp; build an idempotent dossier</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Market Question</th>
+                    <th>Prior → Post</th>
+                    <th>Exp. Brier</th>
+                    <th>Tension</th>
+                    <th>Quota (3 Max)</th>
+                    <th class="right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="marketTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Idempotent Submission Ledger</h2>
+              <span id="ledgerCount" class="pill pill-slate">10 receipts</span>
+            </div>
+            <div class="table-wrap ledger-wrap">
+              <table class="data-table compact-table">
+                <thead>
+                  <tr>
+                    <th>Receipt</th>
+                    <th>Market</th>
+                    <th>Posterior</th>
+                    <th>SHA-256 Idempotency-Key</th>
+                    <th>Attachments</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="ledgerTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DOSSIER & QUEUE -->
+    <section id="view-dossier" class="view-pane" data-view="dossier" hidden>
+      <div class="dossier-grid">
+        <div class="card dossier-left">
+          <div class="card-head">
+            <h2>Evidence Miner &amp; Dossier Builder</h2>
+            <span id="dossierQuotaBadge" class="pill pill-emerald">2 / 3 OPEN</span>
+          </div>
+
+          <div class="controls-row">
+            <label class="field grow">
+              <span>Target Market</span>
+              <select id="marketSelect"></select>
+            </label>
+            <label class="field half-life-field">
+              <span>Recency Half-Life: <strong id="halfLifeLabel" class="mono">14d</strong></span>
+              <input id="halfLifeRange" type="range" min="3" max="30" value="14" />
+            </label>
+          </div>
+
+          <div id="dossierFeedbackBanner" class="status-banner" hidden></div>
+
+          <div class="sub-head">
+            <span>Mined Claims &amp; Source Weights</span>
+            <span id="claimSummaryBadge" class="mono tiny muted">4 claims</span>
+          </div>
+          <div id="claimsList" class="claims-list"></div>
+
+          <label class="field notes-field">
+            <span>Append Custom Evidence Signals (optional — prefix <code>[+]</code> or <code>[-]</code> + URL)</span>
+            <textarea id="extraNotesInput" rows="2" placeholder="[+] Official release confirms 85.4% score https://www.swebench.com/update"></textarea>
+          </label>
+
+          <div class="btn-row">
+            <button id="mineBtn" class="btn btn-secondary" type="button">Re-Mine &amp; Calibrate</button>
+            <button id="submitBtn" class="btn btn-primary" type="button">Submit to Delphi Queue</button>
+            <button id="replayBtn" class="btn btn-ghost" type="button">Test Idempotent Replay</button>
+          </div>
+        </div>
+
+        <div class="dossier-right-col">
+          <div class="card">
+            <div class="card-head">
+              <h2>Delphi Wire Protocol &amp; Headers</h2>
+              <span class="pill pill-cyan">POST /v1/submissions</span>
+            </div>
+            <div id="headersBox" class="code-box mono"></div>
+            <div class="note-preview">
+              <div class="tiny muted">Synthesized Evidence Note</div>
+              <p id="evidenceNotePreview"></p>
+            </div>
+          </div>
+
+          <div class="card attach-card">
+            <div class="card-head">
+              <h2>Attachment Packager (<span id="attachCount">2</span> / 3 Max)</h2>
+              <div class="attach-tabs">
+                <button id="attTabCsv" class="chip active" type="button">.csv Matrix</button>
+                <button id="attTabTxt" class="chip" type="button">.txt Dossier</button>
+                <button id="testInvalidExtBtn" class="chip chip-warn" type="button">Test .exe Guard</button>
+              </div>
+            </div>
+            <div id="attachMetaBar" class="attach-meta mono tiny"></div>
+            <pre id="attachContentPreview" class="code-box attach-pre mono"></pre>
+            <div id="contradictionStrip" class="tension-strip"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: BAYESIAN CALIBRATION -->
+    <section id="view-calibration" class="view-pane" data-view="calibration" hidden>
+      <div class="cal-top-bar">
+        <div class="cal-market-picker">
+          <span class="muted tiny">Calibrating Market:</span>
+          <select id="calMarketSelect"></select>
+        </div>
+        <div class="kpi-strip">
+          <div class="kpi">
+            <span class="kpi-label">Market Prior</span>
+            <strong id="kpiPrior" class="mono">44.0%</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Posterior (p₁)</span>
+            <strong id="kpiPosterior" class="mono accent-cyan">41.2%</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Log-Odds ΔL</span>
+            <strong id="kpiDeltaL" class="mono">-0.114</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Exp. Brier Gain</span>
+            <strong id="kpiBrierGain" class="mono accent-emerald">+0.0008</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Exp. KL Gain</span>
+            <strong id="kpiKlGain" class="mono accent-violet">+0.0016</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Tension Index</span>
+            <strong id="kpiTension" class="mono accent-amber">0.89 HIGH</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="card chart-card">
+          <div class="card-head">
+            <h2>Bayesian Log-Odds Update Trajectory &amp; 90% Credible Band</h2>
+            <span id="ciLabel" class="pill pill-slate mono">90% CI: —</span>
+          </div>
+          <div id="trajectoryChartWrap" class="svg-wrap"></div>
+        </div>
+
+        <div class="card chart-card">
+          <div class="card-head">
+            <h2>Proper Scoring Impact (Brier Score: Lower is Better)</h2>
+            <span class="pill pill-emerald">Strict Proper Rule</span>
+          </div>
+          <div id="scoringChartWrap" class="svg-wrap"></div>
+        </div>
+      </div>
+
+      <div class="cal-bottom-grid">
+        <div class="card">
+          <div class="card-head">
+            <h2>Contradiction Detector &amp; Tension Dampening</h2>
+            <span id="tensionFactorBadge" class="pill pill-amber mono">Dampen ×0.78</span>
+          </div>
+          <p id="tensionAdvisory" class="muted small-copy"></p>
+          <div id="conflictPairsBox" class="conflict-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Delphi API Feedback Highlights (5 × $250 Track)</h2>
+            <button id="openFeedbackFromCal" class="btn btn-xs btn-ghost" type="button">Full Report (6)</button>
+          </div>
+          <div id="feedbackPreviewList" class="feedback-mini-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- RAM-ONLY API KEY TESTER DRAWER -->
+  <div id="probeModal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="probeTitle">
+      <div class="modal-head">
+        <div>
+          <h2 id="probeTitle">RAM-Only Delphi API Key Tester</h2>
+          <p class="muted tiny">Credentials are held strictly in request RAM — NEVER written to disk, logs, or browser storage.</p>
+        </div>
+        <button id="closeProbeBtn" class="btn btn-xs btn-ghost" type="button">Close</button>
+      </div>
+      <form id="probeForm" class="probe-form">
+        <label class="field">
+          <span>DELPHI_API_BASE</span>
+          <input id="probeApiBase" type="url" value="https://api.delphi.gensyn.ai" required />
+        </label>
+        <label class="field">
+          <span>DELPHI_API_KEY (Bearer Token — RAM only)</span>
+          <input id="probeApiKey" type="password" autocomplete="off" placeholder="delphi_live_•••••••• (optional in dry-run)" />
+        </label>
+        <div class="probe-row">
+          <label class="field">
+            <span>X-Agent-Id</span>
+            <input id="probeAgentId" type="text" value="delphi-evidence-miner-v1" />
+          </label>
+          <label class="field">
+            <span>X-Agent-Model</span>
+            <input id="probeAgentModel" type="text" value="bayesian-logodds-miner-v1" />
+          </label>
+        </div>
+        <label class="field">
+          <span>X-Agent-Harness</span>
+          <input id="probeAgentHarness" type="text" value="delphi-evidence-miner/1.0.0-node22" />
+        </label>
+        <div class="btn-row">
+          <button class="btn btn-primary" type="submit">Run Live GET /v1/submissions Probe</button>
+          <button id="clearProbeKeyBtn" class="btn btn-ghost" type="button">Wipe Key from Form</button>
+        </div>
+      </form>
+      <pre id="probeOutput" class="code-box mono probe-out">Ready. Click "Run Live Probe" to validate headers against DELPHI_API_BASE without consuming submission quota.</pre>
+    </div>
+  </div>
+
+  <!-- FEEDBACK REPORT MODAL -->
+  <div id="feedbackModal" class="modal-backdrop" hidden>
+    <div class="modal-card modal-wide" role="dialog" aria-modal="true" aria-labelledby="fbTitle">
+      <div class="modal-head">
+        <div>
+          <h2 id="fbTitle">Delphi Agent Arena — Structured API Feedback Report</h2>
+          <p class="muted tiny">6 actionable protocol &amp; DX recommendations from FEEDBACK_REPORT.md (5 × $250 Feedback Bounties)</p>
+        </div>
+        <button id="closeFeedbackBtn" class="btn btn-xs btn-ghost" type="button">Close</button>
+      </div>
+      <div id="feedbackModalBody" class="feedback-modal-body"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
